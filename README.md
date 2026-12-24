@@ -193,6 +193,8 @@ app/src/main/java/io/github/wumisc/cardface/
 
 应用内「诊断信息」现在会带 `log.txt` 的尾部，直接复制即可。
 
+**4.2 更新**：修复 4.1 卡面替换仍不生效的根因：HyperOS 4 下 `restorecon -R` 只改到 `files` 目录本身，`files/cardface` 子目录/文件残留错误 SELinux 类型，卡包进程能列目录却读不到 `config.json`。现在对 `cardface` 整棵目录树显式执行 `chcon --reference=files`（失败回退 `u:object_r:nfc_data_file:s0`），并新增 `/data/adb/cardface`、`/data/local/tmp/cardface` 双共享兜底、钩子启动 `bootstrapFromReadOnly()` 自举配置、打开小米智能卡后进入其 mount namespace 二次同步。同时「卡面已替换」弹窗文案改为“已重启小米智能卡，重新打开卡包即可看到新卡面。”。
+
 **3.1.4 更新**：补挂智能卡进程的 `com.bumptech.glide.k#D0(String)`（RequestBuilder.load）入口，修复刷卡后的桌面通知 / 超级岛图标仍显示旧卡面的问题；此前只挂了 RequestManager.load，通知图标走的是 RequestBuilder，未经过旧钩子。定位缓存升级为 v2，安装后首次启动卡包会自动重新挂载全部三个入口。
 
 **3.1.5 更新**：模块未生效时，顶部状态卡片直接提示“请先打开一次「小米智能卡」”，并提供一键打开按钮，避免卡包进程未启动时误以为模块失效。
