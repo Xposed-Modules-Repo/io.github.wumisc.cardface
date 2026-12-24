@@ -193,6 +193,8 @@ app/src/main/java/io/github/wumisc/cardface/
 
 应用内「诊断信息」现在会带 `log.txt` 的尾部，直接复制即可。
 
+**4.3.1 更新**：底部导航栏恢复项目里的夜店风液态玻璃样式（`AuroraGlassNavBar`，紫红霓虹配色 hue 300）：霓虹光晕、液态能量胶囊、棱镜边、周期扫光与选中火花；底部内容留白同步调整，避免导航栏遮挡列表。
+
 **4.3 更新**：功耗、稳定性与 NFC / 智能选卡优化。`CardFace` 的 3 秒全量 root 轮询改为仅前台 RESUMED 时 15 秒轻量轮询，`prepareDirs`/`pushIntoCardApp`/LSPosed 日志/目录检查降到首次、手动刷新或每 45 秒一次（目录权限每 10 分钟一次）；SharedPreferences 相同状态不再重复落盘。智能选卡增加场景查询 15 秒缓存、无学习记录时跳过 Wi-Fi/蓝牙查询，出行习惯指向的卡不可用时自动回退到场景记录，超过 90 天的场景记录不再自动选卡。NFC 读卡模式只在读取页或点“写入”等待贴卡时开启，退到后台立即关闭，并监听 NFC 开关状态；写入/读取错误改为可读提示（标签过快离开感应区等），读取页支持一键复制全部记录，写入后回读失败会明确提示。
 
 **4.2 更新**：修复 4.1 卡面替换仍不生效的根因：HyperOS 4 下 `restorecon -R` 只改到 `files` 目录本身，`files/cardface` 子目录/文件残留错误 SELinux 类型，卡包进程能列目录却读不到 `config.json`。现在对 `cardface` 整棵目录树显式执行 `chcon --reference=files`（失败回退 `u:object_r:nfc_data_file:s0`），并新增 `/data/adb/cardface`、`/data/local/tmp/cardface` 双共享兜底、钩子启动 `bootstrapFromReadOnly()` 自举配置、打开小米智能卡后进入其 mount namespace 二次同步。同时「卡面已替换」弹窗文案改为“已重启小米智能卡，重新打开卡包即可看到新卡面。”。
