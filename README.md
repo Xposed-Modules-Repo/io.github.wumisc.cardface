@@ -12,8 +12,9 @@
 
 - 自动选卡（场景记忆）：只按真实刷卡记录学习 Wi-Fi / 蓝牙场景与可刷卡的对应关系，哈希后本机保存；同场景自动切换，手动换卡立即覆盖，无信号或无记录时保持小米原生选卡
 - 包名：`io.github.wumisc.cardface`
-- 版本：4.0 (54)
-- 智能选卡界面：首页自动选卡状态横幅 + 独立「学习」页，展示学习统计、最近场景与一键清除；底部「卡面 / 学习 / 设置」液态玻璃悬浮导航栏
+- 版本：4.1 (55)
+- NFC 读写：内置「NFC」页，支持读取 NDEF 标签信息/记录，也支持写入链接/批量链接、音乐链接、文本/密码、Wi-Fi、联系人、电话、短信、邮件、位置、应用启动
+- 界面结构：底部「卡面 / NFC / 设置」液态玻璃悬浮导航栏；原「学习」页并入首页，通过顶部「卡面 / 学习」二级切换进入，展示学习统计、最近场景与一键清除
 - 作用域：`com.miui.tsmclient`
 - 最低：Android 13 (API 33)，libxposed API 101/102
 
@@ -79,6 +80,27 @@ static Object i(String)   // 把卡面 URL 包成 GlideUrl；空串则原样返�
 - 同一张图的 `w270h480` / `w1080h1920` 等尺寸会一起映射，列表缩略图不会残留旧图；
 - 「忽略这张卡面」会加入黑名单，不再出现在列表里；
 - 「清除全部替换」会把映射和 `cf_*.png` 一起清掉，恢复官方卡面。
+
+
+## NFC 读写（4.1）
+
+底部「NFC」页提供读取和写入两个模式，使用 Android 标准 `Ndef` / `NdefFormatable` 接口，不需要 root，也不依赖第三方库。
+
+**读取**
+- 显示标签 UID、标签类型、容量/已用字节、是否可写、支持技术；
+- 解码标准 NDEF 记录：文本、链接、Wi-Fi 配置、联系人 vCard、MIME、外部类型等；
+- 非 NDEF 的加密门禁卡/交通卡只能读到芯片 UID 与技术信息，无法解出加密数据。
+
+**写入**
+- 链接 / 批量链接：网页、视频、网盘、社交主页等任意 URI；支持一行一个链接写入同一条 NDEF 消息，未写协议时自动补 `https://`；
+- 音乐链接：直接粘贴网易云、QQ 音乐、酷狗、汽水等分享文案，自动提取第一个链接写入标签；
+- 文本 / 密码：原样写入文本记录，可写密码、账号、备注等内容；
+- Wi-Fi：按标准 WSC（`application/vnd.wfa.wsc`）写入 SSID、密码与安全类型，支持 WPA2 / WPA+WPA2 / WPA / WEP / 开放网络；
+- 联系人（vCard）、电话、短信、邮件、地图位置、应用启动（标准 AAR 记录）；
+- 写入前显示预计字节数与 NTAG 选型提示；写入会覆盖原有内容，写入后自动回读确认；
+- 仅支持 NDEF 标签（NTAG213/215/216、MIFARE Ultralight 等），不提供破解、克隆加密卡或写卡锁死。
+
+功能设计参考了开源市场中的 Android NFC 读写项目（如 `romellfudi/FudiNFC`、`nmssalman/kotlin-nfc-sample`、`sajedul-karim/NFC-UTILS`）、NFC Tools 的记录类型划分，以及「NFC 物料」2.2.3 的部分功能分类（音乐链接、批量链接、应用记录等）；本项目基于 Android 官方 NDEF API 独立实现，未复制上述项目的代码或资源。出于安全与兼容性考虑，不提供加密门禁卡/交通卡克隆、MIFARE 扇区 dump 或写卡锁死。
 
 ## 自动选卡与学习页（3.1.3）
 
@@ -146,7 +168,8 @@ app/src/main/java/io/github/wumisc/cardface/
 ├── WalletBridge.kt        # App ⇄ 卡包的文件桥（config/seen/status）
 ├── RootShell.kt           # su 拷贝 / 重启卡包
 ├── ImagePipeline.kt       # 解码、裁剪、Lanczos3、PNG
-└── ui/                    # Miuix + Compose 界面
+├── nfc/NfcCodec.kt        # NDEF 编解码 / Wi-Fi WSC / vCard / 读写标签
+└── ui/                    # Miuix + Compose 界面（含 NfcScreen、HomeHub）
 ```
 
 ## 已知限制
