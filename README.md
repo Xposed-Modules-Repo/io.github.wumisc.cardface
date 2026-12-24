@@ -12,7 +12,7 @@
 
 - 自动选卡（场景记忆）：只按真实刷卡记录学习 Wi-Fi / 蓝牙场景与可刷卡的对应关系，哈希后本机保存；同场景自动切换，手动换卡立即覆盖，无信号或无记录时保持小米原生选卡
 - 包名：`io.github.wumisc.cardface`
-- 版本：4.4 (59)
+- 版本：4.4.1 (60)
 - NFC 读写：内置「NFC」页，支持读取 NDEF 标签信息/记录，也支持写入链接/批量链接、音乐链接、文本/密码、Wi-Fi、联系人、电话、短信、邮件、位置、应用启动
 - 界面结构：底部「卡面 / NFC / 设置」液态玻璃悬浮导航栏；原「学习」页并入首页，通过顶部「卡面 / 学习」二级切换进入，展示学习统计、最近场景与一键清除
 - 作用域：`com.miui.tsmclient`
@@ -192,6 +192,8 @@ app/src/main/java/io/github/wumisc/cardface/
 | 一直「钩子尚未挂上」且日志为空 | 模块没有被注入卡包进程 | 检查 LSPosed 作用域是否勾选小米智能卡、LSPosed 是否支持 libxposed API 102、LSPosed 日志里 CardFace 的报错 |
 
 应用内「诊断信息」现在会带 `log.txt` 的尾部，直接复制即可。
+
+**4.4.1 更新**：修复「已拥有的卡片」一直为 0：卡包首页实际走 `CardInfoManager#getAll(CacheLauncher)` 和单卡 `CardInfo#getCardArt()`，不再只挂 `getLocalCards()`；同时从 `CardInfo.mCardUIInfo` 读取个性化卡面地址，多个入口合并写入 `owned.json`，首页刷新后即可把已持有卡片归到「已拥有的卡片」。
 
 **4.4 更新**：卡面列表拆分为「已拥有的卡片」与「未拥有的卡片」两类：通过卡包本地卡列表 `CardInfoManager#getLocalCards` 采集已拥有卡片及其卡面 URL，写入 `owned.json`；首页已拥有卡片置顶展示，卡面库加载过的未拥有卡面默认收起。修复识别列表时有时无：四个桥接目录中的 `seen.json` 按 URL 数量与更新时间取最全快照，合并本地持久化列表与 LSPosed 日志兜底，只增不减；`seen.json` 写入前先合并磁盘旧记录，不再因临时空文件把卡片清空。
 
